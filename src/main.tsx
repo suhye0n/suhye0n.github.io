@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import App from '@/App'
+import { loadSite } from '@/data/site'
 import { printConsoleGreeting } from '@/lib/console'
 import '@/styles/index.css'
 
@@ -13,8 +14,11 @@ if (!rootElement) {
 
 printConsoleGreeting()
 
-createRoot(rootElement).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// 관리 앱에서 저장한 최신 내용을 먼저 받는다(최대 2.5초). 실패하면 묶여 있는 예비본으로 그린다.
+void loadSite().finally(() => {
+  createRoot(rootElement).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+})
