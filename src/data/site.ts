@@ -28,6 +28,8 @@ export type Career = {
   duration?: string
   current?: boolean
   works: { title: string; period?: string; stack: string[] }[]
+  /** portfolio-admin#13 비공개 항목. 서버가 공개 응답에서 빼지만 화면도 한 번 더 거른다. */
+  private?: boolean
 }
 
 export type Project = {
@@ -39,6 +41,8 @@ export type Project = {
   stacks: { category: string; items: string[] }[]
   links: { label: string; display: string; href: string }[]
   images: string[]
+  /** portfolio-admin#13 비공개 항목. 서버가 공개 응답에서 빼지만 화면도 한 번 더 거른다. */
+  private?: boolean
 }
 
 export type Credential = {
@@ -49,6 +53,8 @@ export type Credential = {
   tag?: string
   note?: string
   images: string[]
+  /** portfolio-admin#13 비공개 항목. 서버가 공개 응답에서 빼지만 화면도 한 번 더 거른다. */
+  private?: boolean
 }
 
 export type Activity = {
@@ -60,6 +66,8 @@ export type Activity = {
   highlights: string[]
   logo: string
   images: string[]
+  /** portfolio-admin#13 비공개 항목. 서버가 공개 응답에서 빼지만 화면도 한 번 더 거른다. */
+  private?: boolean
 }
 
 export type Volunteer = {
@@ -103,18 +111,22 @@ export const navItems = [
   { id: 'contact', label: 'Contact' },
 ] as const
 
+/** 비공개 항목(portfolio-admin#13)을 뺀다. 공개 API·예비본에는 원래 없지만, 서버가 옛 버전이어도 보이지 않게 한다. */
+const visible = <T extends { slug: string; private?: boolean }>(items: T[]): T[] =>
+  items.filter((item) => item.private !== true)
+
 // let으로 내보내 loadSite()가 바꿔 끼운 값이 가져다 쓰는 쪽에도 보이게 한다(ES 모듈 live binding).
 // 화면은 loadSite()가 끝난 뒤에만 그리므로(main.tsx) 모듈 최상위에서 이 값으로 미리 계산하지 않는다.
 export let profile: Profile = site.profile
 export let socials: LinkItem[] = site.socials
 export let archives: ArchiveLink[] = site.archives
 export let skillGroups: SkillGroup[] = site.skillGroups
-export let careers: Career[] = site.careers
-export let projects: Project[] = site.projects
-export let awards: Credential[] = site.awards
-export let certificates: Credential[] = site.certificates
-export let educations: Credential[] = site.educations
-export let activities: Activity[] = site.activities
+export let careers: Career[] = visible(site.careers)
+export let projects: Project[] = visible(site.projects)
+export let awards: Credential[] = visible(site.awards)
+export let certificates: Credential[] = visible(site.certificates)
+export let educations: Credential[] = visible(site.educations)
+export let activities: Activity[] = visible(site.activities)
 export let volunteer: Volunteer = site.volunteer
 
 const SECTIONS = [
@@ -157,12 +169,12 @@ export async function loadSite(): Promise<void> {
     socials = remote.socials
     archives = remote.archives
     skillGroups = remote.skillGroups
-    careers = remote.careers
-    projects = remote.projects
-    awards = remote.awards
-    certificates = remote.certificates
-    educations = remote.educations
-    activities = remote.activities
+    careers = visible(remote.careers)
+    projects = visible(remote.projects)
+    awards = visible(remote.awards)
+    certificates = visible(remote.certificates)
+    educations = visible(remote.educations)
+    activities = visible(remote.activities)
     volunteer = remote.volunteer
   } catch {
     // 서버가 멈췄거나 늦으면 예비본으로 그린다.
